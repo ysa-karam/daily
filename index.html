@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>منصة النهضة | بومودورو + حياة متكاملة</title>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Chart.js للرسوم البيانية -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Tajawal', system-ui, sans-serif;
+            transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+        }
+
+        :root {
+            --bg-page: #f4f9fe;
+            --card-bg: rgba(255, 255, 255, 0.92);
+            --text: #0a2a3b;
+            --text-muted: #2c4a6e;
+            --border: #cbdde9;
+            --primary: #1f6392;
+            --primary-hover: #0e4b72;
+            --success: #168a3b;
+            --danger: #bc3f2e;
+            --pomodoro-bg: #1e2a3a;
+            --pomodoro-text: #facc15;
+        }
+
+        body.dark {
+            --bg-page: #0f1725;
+            --card-bg: #1e293bdd;
+            --text: #eef2ff;
+            --text-muted: #cbd5e1;
+            --border: #334155;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --pomodoro-bg: #0f172a;
+            --pomodoro-text: #ffd966;
+        }
+
+        body {
+            background: var(--bg-page);
+            color: var(--text);
+            padding: 1.2rem;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* الهيدر العلوي */
+        .top-bar {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 2rem;
+            padding: 0.8rem 1.8rem;
+            margin-bottom: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            border: 1px solid var(--border);
+        }
+        .stats-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+        .badge {
+            background: var(--primary);
+            color: white;
+            border-radius: 2rem;
+            padding: 0.3rem 1rem;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        .streak-badge {
+            background: #eab308;
+            color: #1e293b;
+        }
+        .theme-btn, .action-btn {
+            background: var(--primary);
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* شبكة الأقسام */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.6rem;
+            margin-bottom: 2rem;
+        }
+        .card {
+            background: var(--card-bg);
+            border-radius: 1.8rem;
+            padding: 1.2rem;
+            border: 1px solid var(--border);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.05);
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0.6rem;
+            margin-bottom: 1rem;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 10px 0;
+        }
+        input, select, textarea {
+            background: var(--bg-page);
+            border: 1px solid var(--border);
+            border-radius: 2rem;
+            padding: 8px 14px;
+            color: var(--text);
+        }
+        button {
+            border-radius: 2rem;
+            border: none;
+            padding: 8px 16px;
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        button:hover {
+            background: var(--primary-hover);
+            transform: scale(0.97);
+        }
+        .delete-btn {
+            background: var(--danger);
+            padding: 4px 12px;
+        }
+        .list-container {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .list-item {
+            background: rgba(128, 128, 128, 0.08);
+            margin: 8px 0;
+            padding: 8px 10px;
+            border-radius: 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            border: 1px solid var(--border);
+        }
+        .completed {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+        .progress-small {
+            height: 6px;
+            background: var(--border);
+            border-radius: 10px;
+            margin: 8px 0;
+        }
+        .fill-bar {
+            background: var(--primary);
+            width: 0%;
+            height: 6px;
+            border-radius: 10px;
+        }
+        /* بومودورو مميز */
+        .pomodoro-card {
+            background: var(--pomodoro-bg);
+            color: var(--pomodoro-text);
+            text-align: center;
+        }
+        .timer-display {
+            font-size: 3.5rem;
+            font-weight: 800;
+            font-family: monospace;
+            letter-spacing: 5px;
+            margin: 10px 0;
+        }
+        .pomodoro-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 12px 0;
+        }
+        .pomodoro-btn {
+            background: #2d3e50;
+            color: white;
+        }
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+        @media (max-width: 760px) {
+            body { padding: 0.8rem; }
+            .timer-display { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- الشريط العلوي -->
+    <div class="top-bar">
+        <div class="stats-badges">
+            <div class="badge"><i class="fas fa-chart-line"></i> المستوى <span id="userLevel">1</span> • <span id="userXP">0</span> XP</div>
+            <div class="badge streak-badge"><i class="fas fa-fire"></i> سلسلة: <span id="streakCount">0</span></div>
+            <div class="badge"><i class="fas fa-pray"></i> صلوات: <span id="prayerCountToday">0</span>/3</div>
+        </div>
+        <div>
+            <button id="themeToggle" class="theme-btn"><i class="fas fa-moon"></i> <span id="themeText">ليلي</span></button>
+            <button id="exportBtn" class="action-btn"><i class="fas fa-download"></i> نسخ</button>
+            <button id="importBtn" class="action-btn"><i class="fas fa-upload"></i> استعادة</button>
+            <input type="file" id="importFile" accept=".json" style="display:none;">
+        </div>
+    </div>
+
+    <!-- أول مجموعة: بومودورو + العد التنازلي -->
+    <div class="grid">
+        <!-- بومودورو المتطور -->
+        <div class="card pomodoro-card">
+            <div class="card-header"><i class="fas fa-hourglass-half"></i> مؤقت بومودورو (ركز وانتج)</div>
+            <div class="timer-display" id="pomodoroTimer">25:00</div>
+            <div class="pomodoro-buttons">
+                <button id="pomoStart" class="pomodoro-btn"><i class="fas fa-play"></i> بدء</button>
+                <button id="pomoPause" class="pomodoro-btn"><i class="fas fa-pause"></i> إيقاف</button>
+                <button id="pomoReset" class="pomodoro-btn"><i class="fas fa-undo"></i> إعادة</button>
+            </div>
+            <div class="input-group" style="justify-content: center;">
+                <select id="pomoPreset">
+                    <option value="25">25 دقيقة (دراسة)</option>
+                    <option value="45">45 دقيقة (محاضرة)</option>
+                    <option value="15">15 دقيقة (سريع)</option>
+                    <option value="5">5 دقائق راحة</option>
+                </select>
+                <button id="applyPresetBtn">تطبيق</button>
+            </div>
+            <p style="margin-top: 8px; font-size: 0.8rem;"><i class="fas fa-brain"></i> استخدم تقنية بومودورو لتعزيز التركيز</p>
+        </div>
+        <!-- العد التنازلي للثانوية -->
+        <div class="card">
+            <div class="card-header"><i class="fas fa-calendar-day"></i> العد التنازلي للثانوية</div>
+            <div style="font-size: 2rem; font-weight: bold;" id="examCountdown">-- يوم</div>
+            <div class="input-group">
+                <input type="date" id="examDatePicker" value="2026-06-15">
+                <button id="setExamDateBtn">تحديد</button>
+            </div>
+        </div>
+        <!-- العادات اليومية + التقدم -->
+        <div class="card">
+            <div class="card-header"><i class="fas fa-check-circle"></i> عادات النجاح</div>
+            <div id="habitsContainer"></div>
+            <div class="progress-small"><div class="fill-bar" id="habitsFill"></div></div>
+            <div>نسبة الإنجاز: <span id="habitsPercent">0</span>%</div>
+            <button id="resetHabitsBtn" style="background: #6c757d; margin-top:8px;"><i class="fas fa-sync-alt"></i> يوم جديد (إعادة العادات)</button>
+        </div>
+    </div>
+
+    <!-- مجموعة المهام الدراسية + الجيم + القراءة -->
+    <div class="grid">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-tasks"></i> مهام الثانوية</div>
+            <div class="input-group"><input type="text" id="studyInput" placeholder="المهمة"><input type="date" id="studyDate"><button id="addStudyBtn">أضف</button></div>
+            <div class="list-container" id="studyList"></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><i class="fas fa-dumbbell"></i> سجل الجيم</div>
+            <div class="input-group"><input type="text" id="exName" placeholder="تمرين"><input type="number" id="exSets" placeholder="مجموعات" value="3"><input type="number" id="exReps" placeholder="عدات" value="10"><input type="text" id="exWeight" placeholder="وزن"><button id="addWorkoutBtn">تسجيل</button></div>
+            <div class="list-container" id="workoutList"></div>
+            <div><i class="fas fa-weight"></i> إجمالي الحمولة اليوم: <span id="totalWeightLifted">0</span> كجم</div>
+        </div>
+        <div class="card">
+            <div class="card-header"><i class="fas fa-book"></i> مكتبة القراءة</div>
+            <div class="input-group"><input type="text" id="bookTitle" placeholder="عنوان الكتاب"><input type="text" id="bookAuthor" placeholder="المؤلف"><select id="bookStatusSelect"><option value="reading">أقرأ الآن</option><option value="completed">انتهيت</option><option value="want">أرغب فيه</option></select><button id="addBookBtn">أضف</button></div>
+            <div class="list-container" id="bookList"></div>
+        </div>
+    </div>
+
+    <!-- قسم الروحانيات + الأولويات + موارد البرمجة -->
+    <div class="grid">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-church"></i> تقدم روحي</div>
+            <div style="display: flex; justify-content: space-between;"><span>صلاة اليوم (هدف 3)</span><button id="prayerBtn"><i class="fas fa-plus-circle"></i> صليت +1</button></div>
+            <div class="progress-small"><div class="fill-bar" id="prayerFill"></div></div>
+            <div id="dailyVerse" style="background:var(--bg-page); border-radius:1rem; padding:0.6rem; margin-top:10px;">"اِجْتَهِدْ أَنْ تُقِيمَ نَفْسَكَ لِلهِ"</div>
+            <button id="newVerseBtn" style="margin-top:6px;"><i class="fas fa-feather-alt"></i> آية جديدة</button>
+        </div>
+        <div class="card">
+            <div class="card-header"><i class="fas fa-flag-checkered"></i> أولويات المذاكرة</div>
+            <div class="input-group"><input type="text" id="priorityText" placeholder="مهمة ملحة"><select id="priorityLevel"><option value="عالي">🔥 عالي</option><option value="متوسط">🟡 متوسط</option><option value="منخفض">🟢 منخفض</option></select><button id="addPriorityBtn">أضف</button></div>
+            <div class="list-container" id="priorityList"></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><i class="fas fa-laptop-code"></i> موارد فرونت اند</div>
+            <div class="input-group"><input type="text" id="resourceTitle" placeholder="العنوان"><input type="text" id="resourceUrl" placeholder="الرابط"><button id="addResourceBtn">إضافة</button></div>
+            <div class="list-container" id="resourceList"></div>
+            <button id="codingChallengeBtn"><i class="fas fa-brain"></i> تحدّي برمجي عشوائي</button>
+            <div id="challengeMsg" style="margin-top:6px; font-style:italic;"></div>
+        </div>
+    </div>
+
+    <!-- آخر صف: يوميات + إنجازات -->
+    <div class="grid">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-pen-fancy"></i> يومياتي (تأملات)</div>
+            <textarea id="journalEntry" rows="2" placeholder="اكتب إنجازك، صلاتك، فكرة..." style="width:100%; border-radius: 1rem;"></textarea>
+            <button id="saveJournalBtn" style="margin:8px 0;"><i class="fas fa-save"></i> حفظ المدخلة</button>
+            <div class="list-container" id="journalList"></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><i class="fas fa-chart-simple"></i> تقدم الوزن (الرقم القياسي)</div>
+            <div class="input-group"><input type="text" id="recordExercise" placeholder="تمرين"><input type="number" id="recordWeight" placeholder="الوزن كجم"><button id="addRecordBtn">تسجيل رقم</button></div>
+            <canvas id="weightChart" width="300" height="130" style="max-height:130px;"></canvas>
+            <div class="list-container" id="recordsList"></div>
+        </div>
+    </div>
+
+    <footer><i class="fas fa-heart"></i> "أَقْوَى عَلَى كُلِّ شَيْءٍ فِي الْمَسِيحِ" — فيلبي 4:13 | بومودورو • إيمان • تطوير</footer>
+</div>
+
+<script>
+    // ---------- البيانات الأساسية ----------
+    let appData = {
+        habits: { study: false, gym: false, reading: false, coding: false },
+        xp: 0, level: 1,
+        activeDays: [],
+        prayerCount: 0,
+        studyTasks: [],
+        workoutLogs: [],
+        books: [],
+        resources: [],
+        journal: [],
+        priorityTasks: [],
+        personalRecords: [],   // {exercise, weight, date}
+        examDate: "2026-06-15",
+        theme: "light"
+    };
+
+    // تحميل من localStorage
+    function loadData() {
+        let saved = localStorage.getItem("UltimateAppData");
+        if(saved) {
+            try {
+                let data = JSON.parse(saved);
+                Object.assign(appData, data);
+                if(!appData.habits) appData.habits = { study: false, gym: false, reading: false, coding: false };
+                if(!appData.personalRecords) appData.personalRecords = [];
+                if(!appData.priorityTasks) appData.priorityTasks = [];
+            } catch(e) {}
+        }
+        if(appData.theme === "dark") document.body.classList.add("dark");
+        else document.body.classList.remove("dark");
+        updateThemeText();
+        renderAll();
+        calculateStreakAndLevel();
+        updatePrayerUI();
+    }
+
+    function saveAll() {
+        localStorage.setItem("UltimateAppData", JSON.stringify(appData));
+        renderAll();
+        calculateStreakAndLevel();
+        updatePrayerUI();
+        updateXpDisplay();
+        updateExamCountdown();
+    }
+
+    function addXP(amount) {
+        appData.xp += amount;
+        let needed = appData.level * 100;
+        while(appData.xp >= needed) {
+            appData.xp -= needed;
+            appData.level++;
+            needed = appData.level * 100;
+            alert(`🎉 مبروك! وصلت للمستوى ${appData.level} ، استمر بقوة!`);
+        }
+        saveAll();
+    }
+
+    function calculateStreakAndLevel() {
+        let today = new Date().toISOString().slice(0,10);
+        let anyHabit = Object.values(appData.habits).some(v=>v===true);
+        if(anyHabit && !appData.activeDays.includes(today)) {
+            appData.activeDays.push(today);
+            addXP(10);
+        }
+        let sorted = [...appData.activeDays].sort();
+        let streak = 0, cur = 0;
+        for(let i=0;i<sorted.length;i++) {
+            if(i===0) cur=1;
+            else {
+                let diff = (new Date(sorted[i]) - new Date(sorted[i-1])) / (1000*3600*24);
+                if(diff===1) cur++;
+                else cur=1;
+            }
+            streak = Math.max(streak, cur);
+        }
+        document.getElementById("streakCount").innerText = streak;
+        document.getElementById("activeDaysCount").innerText = appData.activeDays.length;
+    }
+    function updateXpDisplay() {
+        document.getElementById("userLevel").innerText = appData.level;
+        document.getElementById("userXP").innerText = appData.xp;
+    }
+    function updateExamCountdown() {
+        let exam = new Date(appData.examDate);
+        let now = new Date();
+        let diff = Math.ceil((exam - now) / (1000*3600*24));
+        document.getElementById("examCountdown").innerHTML = diff>0 ? `${diff} يوم متبقي` : (diff===0?"اليوم الامتحان!":"انتهى الامتحان");
+    }
+
+    // العادات
+    function renderHabits() {
+        const habitsList = [
+            {id:"study", name:"📚 مذاكرة ثانوية", icon:"book"},
+            {id:"gym", name:"🏋️ تمرين جيم", icon:"dumbbell"},
+            {id:"reading", name:"📖 قراءة 10 صفحات", icon:"book-open"},
+            {id:"coding", name:"💻 تدريب فرونت اند", icon:"code"}
+        ];
+        let container = document.getElementById("habitsContainer");
+        if(!container) return;
+        let completed = 0;
+        container.innerHTML = habitsList.map(h => `
+            <div class="habit-item" style="display:flex; justify-content:space-between; margin:8px 0;">
+                <label><i class="fas fa-${h.icon}"></i> ${h.name}</label>
+                <input type="checkbox" data-habit="${h.id}" class="habitCheck" ${appData.habits[h.id] ? "checked" : ""}>
+            </div>
+        `).join("");
+        document.querySelectorAll(".habitCheck").forEach(cb => {
+            cb.addEventListener("change", (e) => {
+                let hid = e.target.dataset.habit;
+                appData.habits[hid] = e.target.checked;
+                saveAll();
+                renderHabits();
+            });
+        });
+        let total = habitsList.length;
+        let done = Object.values(appData.habits).filter(v=>v===true).length;
+        let percent = total ? (done/total)*100 : 0;
+        document.getElementById("habitsPercent").innerText = Math.round(percent);
+        document.getElementById("habitsFill").style.width = percent+"%";
+        if(done===total && total>0) addXP(5);
+    }
+
+    // قوائم
+    function renderStudy() {
+        let container = document.getElementById("studyList");
+        if(!appData.studyTasks.length) { container.innerHTML = "<div>لا توجد مهام حالياً</div>"; return; }
+        container.innerHTML = appData.studyTasks.map((t,idx)=>`
+            <div class="list-item">
+                <div><div class="${t.completed ? 'completed' : ''}">${escapeHtml(t.text)}</div><small>📅 ${t.dueDate || ''}</small></div>
+                <div><input type="checkbox" ${t.completed ? 'checked':''} data-idx="${idx}" class="studyCheck"><button class="delete-btn" data-idx="${idx}" data-dtype="study">🗑️</button></div>
+            </div>
+        `).join("");
+        document.querySelectorAll(".studyCheck").forEach(cb=>cb.addEventListener("change",e=>{ let i=parseInt(e.target.dataset.idx); appData.studyTasks[i].completed=e.target.checked; saveAll(); if(e.target.checked) addXP(5); }));
+        document.querySelectorAll("[data-dtype='study']").forEach(btn=>btn.addEventListener("click",e=>{ let i=parseInt(btn.dataset.idx); appData.studyTasks.splice(i,1); saveAll(); }));
+    }
+    function renderWorkout() {
+        let container = document.getElementById("workoutList");
+        if(!appData.workoutLogs.length) { container.innerHTML = "<div>سجل تمارينك هنا</div>"; return; }
+        container.innerHTML = appData.workoutLogs.map((w,idx)=>`
+            <div class="list-item"><div><b>${escapeHtml(w.exercise)}</b> ${w.sets}×${w.reps} | ${w.weight||0} كجم</div><button class="delete-btn" data-idx="${idx}" data-wtype="work">حذف</button></div>
+        `).join("");
+        document.querySelectorAll("[data-wtype='work']").forEach(btn=>btn.addEventListener("click",e=>{ let i=parseInt(btn.dataset.idx); appData.workoutLogs.splice(i,1); saveAll(); }));
+        let total = appData.workoutLogs.reduce((s,w)=> s + ((parseFloat(w.weight)||0) * (w.sets||0)),0);
+        document.getElementById("totalWeightLifted").innerText = total;
+    }
+    function renderBooks() {
+        let container = document.getElementById("bookList");
+        if(!appData.books.length) { container.innerHTML = "<div>أضف كتبك للقراءة</div>"; return; }
+        container.innerHTML = appData.books.map((b,idx)=>`
+            <div class="list-item"><div><b>${escapeHtml(b.title)}</b> - ${b.author}<br/>${b.status}</div><button class="delete-btn" data-idx="${idx}" data-btype="book">🗑️</button></div>
+        `).join("");
+        document.querySelectorAll("[data-btype='book']").forEach(btn=>btn.addEventListener("click",e=>{ let i=parseInt(btn.dataset.idx); appData.books.splice(i,1); saveAll(); }));
+    }
+    function renderResources() {
+        let container = document.getElementById("resourceList");
+        if(!appData.resources.length) { container.innerHTML = "<div>أضف روابط تعليمية مفيدة</div>"; return; }
+        container.innerHTML = appData.resources.map((r,idx)=>`
+            <div class="list-item"><div><a href="${escapeHtml(r.url)}" target="_blank">${escapeHtml(r.title)}</a></div><button class="delete-btn" data-idx="${idx}" data-rtype="res">🗑️</button></div>
+        `).join("");
+        document.querySelectorAll("[data-rtype='res']").forEach(btn=>btn.addEventListener("click",e=>{ let i=parseInt(btn.dataset.idx); appData.resources.splice(i,1); saveAll(); }));
+    }
+    function renderJournal() {
+        let container = document.getElementById("journalList");
+        let entries = appData.journal.slice(-5).reverse();
+        container.innerHTML = entries.map(e=>`<div class="list-item"><div><i class="fas fa-feather"></i> ${e.date}: ${escapeHtml(e.text.substring(0,70))}</div></div>`).join('');
+    }
+    function renderPriority() {
+        let container = document.getElementById("priorityList");
+        if(!appData.priorityTasks.length) { container.innerHTML = "<div>أضف أولويات المذاكرة</div>"; return; }
+        container.innerHTML = appData.priorityTasks.map((p,idx)=>`
+            <div class="list-item"><div><b>${p.priority}</b> - ${escapeHtml(p.text)}</div><button class="delete-btn" data-idx="${idx}" data-pdel="prio">🗑️</button></div>
+        `).join("");
+        document.querySelectorAll("[data-pdel='prio']").forEach(btn=>btn.addEventListener("click",e=>{ let i=parseInt(btn.dataset.idx); appData.priorityTasks.splice(i,1); saveAll(); }));
+    }
+    let weightChart;
+    function renderRecords() {
+        let container = document.getElementById("recordsList");
+        if(!appData.personalRecords.length) container.innerHTML = "<div>سجل رقمك القياسي في تمارينك</div>";
+        else {
+            container.innerHTML = appData.personalRecords.map((r,idx)=>`
+                <div class="list-item"><div><b>${escapeHtml(r.exercise)}</b> ${r.weight} كجم - ${r.date}</div><button class="delete-btn" data-idx="${idx}" data-rectype="rec">🗑️</button></div>
+            `).join("");
+            document.querySelectorAll("[data-rectype='rec']").forEach(btn=>btn.addEventListener("click",e=>{ let i=parseInt(btn.dataset.idx); appData.personalRecords.splice(i,1); saveAll(); }));
+        }
+        // رسم بياني
+        let ctx = document.getElementById("weightChart").getContext('2d');
+        let filtered = appData.personalRecords.slice(-7);
+        let labels = filtered.map(r=>r.date);
+        let data = filtered.map(r=>r.weight);
+        if(weightChart) weightChart.destroy();
+        weightChart = new Chart(ctx, {type:'line', data:{labels, datasets:[{label:'الوزن المسجل (كجم)', data, borderColor:'#f59e0b'}]}});
+    }
+    function updatePrayerUI() {
+        document.getElementById("prayerCountToday").innerText = appData.prayerCount;
+        let percent = (appData.prayerCount / 3) * 100;
+        document.getElementById("prayerFill").style.width = Math.min(100, percent)+"%";
+    }
+
+    // بومودورو
+    let pomoInterval = null;
+    let pomoMinutes = 25, pomoSeconds = 0;
+    let isPomoRunning = false;
+    const timerEl = document.getElementById("pomodoroTimer");
+    function updatePomoDisplay() { timerEl.innerText = `${pomoMinutes.toString().padStart(2,'0')}:${pomoSeconds.toString().padStart(2,'0')}`; }
+    function startPomo() {
+        if(pomoInterval) clearInterval(pomoInterval);
+        isPomoRunning = true;
+        pomoInterval = setInterval(() => {
+            if(pomoMinutes === 0 && pomoSeconds === 0) {
+                clearInterval(pomoInterval);
+                isPomoRunning = false;
+                alert("⏰ انتهت جلسة بومودورو! خذ استراحة قصيرة.");
+                addXP(8);
+                return;
+            }
+            if(pomoSeconds === 0) { pomoMinutes--; pomoSeconds = 59; }
+            else pomoSeconds--;
+            updatePomoDisplay();
+        }, 1000);
+    }
+    document.getElementById("pomoStart")?.addEventListener("click", () => { if(!isPomoRunning) startPomo(); });
+    document.getElementById("pomoPause")?.addEventListener("click", () => { if(pomoInterval) { clearInterval(pomoInterval); pomoInterval = null; isPomoRunning = false; } });
+    document.getElementById("pomoReset")?.addEventListener("click", () => { clearInterval(pomoInterval); isPomoRunning = false; pomoMinutes = 25; pomoSeconds = 0; updatePomoDisplay(); });
+    document.getElementById("applyPresetBtn")?.addEventListener("click", () => {
+        let val = parseInt(document.getElementById("pomoPreset").value);
+        pomoMinutes = val; pomoSeconds = 0; updatePomoDisplay();
+        if(pomoInterval) { clearInterval(pomoInterval); isPomoRunning = false; }
+    });
+
+    // إضافة الأحداث
+    document.getElementById("addStudyBtn")?.addEventListener("click",()=>{
+        let txt = document.getElementById("studyInput").value.trim();
+        if(!txt) return;
+        appData.studyTasks.push({text:txt, dueDate:document.getElementById("studyDate").value, completed:false});
+        document.getElementById("studyInput").value=""; saveAll();
+    });
+    document.getElementById("addWorkoutBtn")?.addEventListener("click",()=>{
+        let ex = document.getElementById("exName").value.trim();
+        if(!ex) return;
+        let sets = parseInt(document.getElementById("exSets").value)||3;
+        let reps = parseInt(document.getElementById("exReps").value)||10;
+        let wgt = document.getElementById("exWeight").value;
+        appData.workoutLogs.push({exercise:ex, sets, reps, weight:wgt||0});
+        addXP(5);
+        document.getElementById("exName").value=""; document.getElementById("exWeight").value="";
+        saveAll();
+    });
+    document.getElementById("addBookBtn")?.addEventListener("click",()=>{
+        let title = document.getElementById("bookTitle").value.trim();
+        if(!title) return;
+        appData.books.push({title, author:document.getElementById("bookAuthor").value.trim()||"مجهول", status:document.getElementById("bookStatusSelect").value});
+        document.getElementById("bookTitle").value=""; saveAll();
+    });
+    document.getElementById("addResourceBtn")?.addEventListener("click",()=>{
+        let t = document.getElementById("resourceTitle").value.trim();
+        let u = document.getElementById("resourceUrl").value.trim();
+        if(!t || !u) return alert("أدخل عنوان ورابط");
+        appData.resources.push({title:t, url:u}); saveAll();
+    });
+    document.getElementById("saveJournalBtn")?.addEventListener("click",()=>{
+        let txt = document.getElementById("journalEntry").value.trim();
+        if(txt){ appData.journal.push({date:new Date().toISOString().slice(0,10), text:txt}); document.getElementById("journalEntry").value=""; saveAll();}
+    });
+    document.getElementById("addPriorityBtn")?.addEventListener("click",()=>{
+        let pt = document.getElementById("priorityText").value.trim();
+        if(!pt) return;
+        appData.priorityTasks.push({text:pt, priority:document.getElementById("priorityLevel").value});
+        document.getElementById("priorityText").value=""; saveAll();
+    });
+    document.getElementById("addRecordBtn")?.addEventListener("click",()=>{
+        let ex = document.getElementById("recordExercise").value.trim();
+        let w = parseFloat(document.getElementById("recordWeight").value);
+        if(!ex || isNaN(w)) return;
+        appData.personalRecords.push({exercise:ex, weight:w, date:new Date().toISOString().slice(0,10)});
+        addXP(15);
+        document.getElementById("recordExercise").value=""; document.getElementById("recordWeight").value="";
+        saveAll();
+    });
+    document.getElementById("prayerBtn")?.addEventListener("click",()=>{
+        if(appData.prayerCount < 5) {
+            appData.prayerCount++;
+            addXP(4);
+            saveAll();
+        } else alert("لقد تجاوزت الهدف اليومي (5 صلوات) بارك الله فيك");
+    });
+    document.getElementById("resetHabitsBtn")?.addEventListener("click",()=>{
+        appData.habits = { study: false, gym: false, reading: false, coding: false };
+        saveAll();
+    });
+    document.getElementById("setExamDateBtn")?.addEventListener("click",()=>{
+        appData.examDate = document.getElementById("examDatePicker").value;
+        saveAll();
+    });
+    // آيات وتحديات
+    const versesList = ["أَقْوَى عَلَى كُلِّ شَيْءٍ فِي الْمَسِيحِ (فيلبي 4:13)", "لاَ تَهْتَمُّوا بِشَيْءٍ (فيلبي 4:6)", "اتَّكِلْ عَلَى الرَّبِّ بِكُلِّ قَلْبِكَ (أمثال 3:5)", "الرَّبُّ هُوَ رَاعِيَّ فَلاَ يُعْوِزُنِي شَيْءٌ (مزمور 23)"];
+    document.getElementById("newVerseBtn")?.addEventListener("click",()=>{
+        let r = Math.floor(Math.random()*versesList.length);
+        document.getElementById("dailyVerse").innerHTML = versesList[r];
+    });
+    const codingChallenges = ["ابعث طلب API باستخدام fetch", "نفذ بطاقة منتج بمرونة", "استخدم LocalStorage لتخزين تفضيلات", "أنشئ مؤقت عكسي", "أضف dark mode باستخدام CSS variables"];
+    document.getElementById("codingChallengeBtn")?.addEventListener("click",()=>{
+        let ch = codingChallenges[Math.floor(Math.random()*codingChallenges.length)];
+        document.getElementById("challengeMsg").innerHTML = `🎯 التحدي: ${ch}`;
+        addXP(3);
+    });
+    // الثيم
+    function updateThemeText(){ document.getElementById("themeText").innerText = document.body.classList.contains("dark") ? "نهاري" : "ليلي"; }
+    document.getElementById("themeToggle")?.addEventListener("click",()=>{
+        if(document.body.classList.contains("dark")){ document.body.classList.remove("dark"); appData.theme = "light"; }
+        else { document.body.classList.add("dark"); appData.theme = "dark"; }
+        updateThemeText(); saveAll();
+    });
+    // تصدير واستيراد
+    document.getElementById("exportBtn")?.addEventListener("click",()=>{
+        let a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(appData)], {type:"application/json"}));
+        a.download = "my_universe_data.json"; a.click();
+    });
+    document.getElementById("importBtn")?.addEventListener("click",()=> document.getElementById("importFile").click());
+    document.getElementById("importFile")?.addEventListener("change",e=>{
+        let file = e.target.files[0]; if(!file) return;
+        let reader = new FileReader();
+        reader.onload = ev => { try{ let imp = JSON.parse(ev.target.result); Object.assign(appData, imp); saveAll(); alert("تم الاستيراد بنجاح"); } catch(e){ alert("ملف غير صالح"); } };
+        reader.readAsText(file);
+    });
+    function escapeHtml(str){ if(!str) return ''; return str.replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; return '&gt;';}); }
+    function renderAll() { renderHabits(); renderStudy(); renderWorkout(); renderBooks(); renderResources(); renderJournal(); renderPriority(); renderRecords(); updateXpDisplay(); updateExamCountdown(); }
+    loadData();
+</script>
+</body>
+</html>
